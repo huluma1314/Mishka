@@ -135,7 +135,10 @@ object ShareLinkParser {
         val payload = decodeBase64(withoutFragment.substringAfter("://")) ?: error("Invalid SSR payload")
         val main = payload.substringBefore('/').split(':')
         require(main.size >= 6) { "Invalid SSR payload" }
-        val query = payload.substringAfter('/', "").removePrefix("?").split('&').mapNotNull { it.split('=', limit = 2).takeIf { pair -> pair.size == 2 } }.toMap()
+        val query = payload.substringAfter('/', "").removePrefix("?").split('&').mapNotNull {
+            val pair = it.split('=', limit = 2)
+            if (pair.size == 2) pair[0] to pair[1] else null
+        }.toMap()
         val password = decodeBase64(main[5]) ?: urlDecode(main[5])
         val fields = linkedMapOf<String, Any>(
             "server" to main[0], "port" to main[1].toInt(), "protocol" to main[2],
